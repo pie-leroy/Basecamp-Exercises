@@ -2,81 +2,120 @@
   "tools": [
     {
       "name": "get_ticket",
-      "description": "Gets a ticket",
+      "description": "Read the full ticket record by ticket ID: submitter email, subject, full body, priority. Start here and read every billing request in it.",
       "input_schema": {
         "type": "object",
         "properties": {
-          "ticket_id": {"type": "string"}
+          "ticket_id": {
+            "type": "string",
+            "description": "Ticket ID, e.g. 'T-4471'."
+          }
         },
         "required": ["ticket_id"]
       }
     },
     {
       "name": "lookup_customer_by_email",
-      "description": "Customer lookup",
+      "description": "Find the customer account from an email address (the ticket's submitted_by). Returns customer_id and name. The customer_id is required by every other tool here.",
       "input_schema": {
         "type": "object",
         "properties": {
-          "email": {"type": "string"}
+          "email": {
+            "type": "string",
+            "description": "Submitter email address."
+          }
         },
         "required": ["email"]
       }
     },
     {
       "name": "get_billing_history",
-      "description": "Billing history for a customer",
+      "description": "Get the customer's recent invoices and payments (invoice_id, date, plan, amount, transaction_id, status) and their plan changes. Use it to verify a disputed charge and to find the exact transaction_id that issue_refund needs.",
       "input_schema": {
         "type": "object",
         "properties": {
-          "customer_id": {"type": "string"}
+          "customer_id": {
+            "type": "string",
+            "description": "Internal customer_id."
+          }
         },
         "required": ["customer_id"]
       }
     },
     {
       "name": "check_plan_entitlements",
-      "description": "Returns plan entitlements.",
+      "description": "Get the customer's current plan tier, monthly price and seat allowance. Use it to know what the customer should be paying now, to compute the difference with what was charged.",
       "input_schema": {
         "type": "object",
         "properties": {
-          "customer_id": {"type": "string"}
+          "customer_id": {
+            "type": "string",
+            "description": "Internal customer_id."
+          }
         },
         "required": ["customer_id"]
       }
     },
     {
       "name": "issue_refund",
-      "description": "Issues a refund. Calls Stripe under the hood.",
+      "description": "Refund money to the customer on one specific paid transaction, through the payment processor (Stripe). This moves real money: check get_billing_history first, use the exact transaction_id of the overcharged payment, and the amount that is actually owed (the difference, not necessarily the full charge). Returns a refund_id to quote to the customer.",
       "input_schema": {
         "type": "object",
         "properties": {
-          "transaction_id": {"type": "string"},
-          "amount": {"type": "number"},
-          "reason": {"type": "string", "enum": ["duplicate_charge", "billing_error", "service_credit", "goodwill"]}
+          "transaction_id": {
+            "type": "string",
+            "description": "transaction_id of the paid charge to refund, from get_billing_history (e.g. 'txn_98231')."
+          },
+          "amount": {
+            "type": "number",
+            "description": "Amount to refund in USD, not more than the transaction amount."
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "duplicate_charge",
+              "billing_error",
+              "service_credit",
+              "goodwill"
+            ],
+            "description": "duplicate_charge = charged twice; billing_error = wrong amount or wrong plan charged; service_credit = compensation for service issues; goodwill = discretionary."
+          }
         },
         "required": ["transaction_id", "amount", "reason"]
       }
     },
     {
       "name": "adjust_invoice",
-      "description": "Invoice adjustment",
+      "description": "Add a credit to an invoice that is still open (not yet paid). Use it to correct an upcoming bill, not to give money back on a charge already paid: for a paid transaction use issue_refund.",
       "input_schema": {
         "type": "object",
         "properties": {
-          "invoice_id": {"type": "string"},
-          "credit_amount": {"type": "number"},
-          "credit_description": {"type": "string"}
+          "invoice_id": {
+            "type": "string",
+            "description": "ID of the open invoice, e.g. 'INV-2026-03'."
+          },
+          "credit_amount": {
+            "type": "number",
+            "description": "Credit amount in USD."
+          },
+          "credit_description": {
+            "type": "string",
+            "description": "Short reason shown on the invoice."
+          }
         },
         "required": ["invoice_id", "credit_amount", "credit_description"]
       }
     },
     {
       "name": "check_payment_method",
-      "description": "Payment method info",
+      "description": "Get the card on file (brand, last 4 digits, status) and the last failure if any. Use it for failed payments or card questions.",
       "input_schema": {
         "type": "object",
         "properties": {
-          "customer_id": {"type": "string"}
+          "customer_id": {
+            "type": "string",
+            "description": "Internal customer_id."
+          }
         },
         "required": ["customer_id"]
       }

@@ -2,83 +2,123 @@
   "tools": [
     {
       "name": "get_ticket",
-      "description": "Gets a ticket",
+      "description": "Read the full ticket record by ticket ID: submitter email, subject, full body, priority. Start here and read every technical problem in it.",
       "input_schema": {
         "type": "object",
         "properties": {
-          "ticket_id": {"type": "string"}
+          "ticket_id": {
+            "type": "string",
+            "description": "Ticket ID, e.g. 'T-4471'."
+          }
         },
         "required": ["ticket_id"]
       }
     },
     {
       "name": "lookup_customer_by_email",
-      "description": "Customer lookup",
+      "description": "Find the customer account from an email address (the ticket's submitted_by). Returns customer_id and name. The customer_id is required by every other tool here.",
       "input_schema": {
         "type": "object",
         "properties": {
-          "email": {"type": "string"}
+          "email": {
+            "type": "string",
+            "description": "Submitter email address."
+          }
         },
         "required": ["email"]
       }
     },
     {
       "name": "read_error_logs",
-      "description": "Reads error logs. Note: only last 24h unless you specify since_hours.",
+      "description": "Read a customer's API error log: endpoint, HTTP status, count, first seen. Covers the last 24 hours unless since_hours is set. Use it to confirm the error the customer reports, and see which endpoints and since when. An empty result means no errors in that window, which is itself a finding.",
       "input_schema": {
         "type": "object",
         "properties": {
-          "customer_id": {"type": "string"},
-          "endpoint": {"type": "string"},
-          "status_code": {"type": "integer"},
-          "since_hours": {"type": "integer"}
+          "customer_id": {
+            "type": "string",
+            "description": "Internal customer_id."
+          },
+          "endpoint": {
+            "type": "string",
+            "description": "Optional filter on one endpoint."
+          },
+          "status_code": {
+            "type": "integer",
+            "description": "Optional filter on HTTP status, e.g. 401."
+          },
+          "since_hours": {
+            "type": "integer",
+            "description": "How many hours back to look; default 24."
+          }
         },
         "required": ["customer_id"]
       }
     },
     {
       "name": "check_webhook_deliveries",
-      "description": "Webhook delivery log",
+      "description": "Read the webhook delivery log: delivered, retrying and dropped events. Use it when the customer says webhooks stopped arriving.",
       "input_schema": {
         "type": "object",
         "properties": {
-          "customer_id": {"type": "string"},
-          "status": {"type": "string", "enum": ["delivered", "retrying", "dropped", "all"]},
-          "since_hours": {"type": "integer"}
+          "customer_id": {
+            "type": "string",
+            "description": "Internal customer_id."
+          },
+          "status": {
+            "type": "string",
+            "enum": ["delivered", "retrying", "dropped", "all"],
+            "description": "Filter by delivery status."
+          },
+          "since_hours": {
+            "type": "integer",
+            "description": "How many hours back to look."
+          }
         },
         "required": ["customer_id"]
       }
     },
     {
       "name": "test_api_key",
-      "description": "Tests an API key",
+      "description": "Check whether the customer's API key is still active and, if not, why (e.g. rotated, with the rotation time and how to get the new key). Use it for 401/403 errors on all or most endpoints.",
       "input_schema": {
         "type": "object",
         "properties": {
-          "key_prefix": {"type": "string"}
+          "key_prefix": {
+            "type": "string",
+            "description": "The first characters of the API key to test."
+          }
         },
         "required": ["key_prefix"]
       }
     },
     {
       "name": "inspect_integration_config",
-      "description": "Integration config from traffic headers",
+      "description": "Infer the customer's integration setup from their recent traffic headers: SDK version and last key rotation time. Use it to check for an outdated SDK or a recent key change.",
       "input_schema": {
         "type": "object",
         "properties": {
-          "customer_id": {"type": "string"}
+          "customer_id": {
+            "type": "string",
+            "description": "Internal customer_id."
+          }
         },
         "required": ["customer_id"]
       }
     },
     {
       "name": "get_rate_limit_status",
-      "description": "Rate limit status",
+      "description": "Get current API usage against the plan's limit, optionally per endpoint. Use it for 429 errors or to rule out rate limiting when requests fail.",
       "input_schema": {
         "type": "object",
         "properties": {
-          "customer_id": {"type": "string"},
-          "endpoint": {"type": "string"}
+          "customer_id": {
+            "type": "string",
+            "description": "Internal customer_id."
+          },
+          "endpoint": {
+            "type": "string",
+            "description": "Optional: restrict to one endpoint."
+          }
         },
         "required": ["customer_id"]
       }

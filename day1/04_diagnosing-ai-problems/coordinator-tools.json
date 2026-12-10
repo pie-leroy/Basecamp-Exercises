@@ -2,201 +2,267 @@
   "tools": [
     {
       "name": "get_customer",
-      "description": "Get customer information",
+      "description": "Get a customer's name and plan tier from their internal customer_id (format 'cust_...'). Does NOT accept an email or a workspace slug: it returns 'customer not found' for those. Use lookup_customer_info if you only have an email.",
       "input_schema": {
         "type": "object",
         "properties": {
-          "id": {"type": "string"}
+          "id": {
+            "type": "string",
+            "description": "Internal customer_id, e.g. 'cust_8fK2mQ'. Not an email, not a slug."
+          }
         },
         "required": ["id"]
       }
     },
     {
       "name": "fetch_customer_details",
-      "description": "Fetches customer details",
+      "description": "Get the full customer record from a customer_id: name, plan tier, MRR, signup date, primary and billing contact emails, seats used and seat limit. Use it when you need contacts or seat counts. It does not return SSO or billing history.",
       "input_schema": {
         "type": "object",
         "properties": {
-          "customer_id": {"type": "string"}
+          "customer_id": {
+            "type": "string",
+            "description": "Internal customer_id, e.g. 'cust_8fK2mQ'."
+          }
         },
         "required": ["customer_id"]
       }
     },
     {
       "name": "fetch_customer_v2_databricks",
-      "description": "Queries the Databricks warehouse. v2 endpoint, use this not the old one.",
+      "description": "Warehouse (Databricks) customer query. Currently unreliable: it times out and returns an error. Do not rely on it; use lookup_customer_info or fetch_customer_details instead.",
       "input_schema": {
         "type": "object",
         "properties": {
-          "customer_id": {"type": "string"},
-          "lookback_days": {"type": "integer"}
+          "customer_id": {
+            "type": "string",
+            "description": "Internal customer_id."
+          },
+          "lookback_days": {
+            "type": "integer",
+            "description": "How many days of history to query."
+          }
         },
         "required": ["customer_id"]
       }
     },
     {
       "name": "lookup_customer_info",
-      "description": "Look up customer info by ID or email",
+      "description": "Find a customer from either a customer_id or the submitter's email address (the ticket's submitted_by). Returns customer_id, name, plan tier, the date the tier started (tier_since), seat count, and whether SSO is enabled and with which provider. Best first lookup after get_ticket.",
       "input_schema": {
         "type": "object",
         "properties": {
-          "identifier": {"type": "string"}
+          "identifier": {
+            "type": "string",
+            "description": "A customer_id ('cust_...') or an email address such as the ticket's submitted_by."
+          }
         },
         "required": ["identifier"]
       }
     },
     {
       "name": "customer_data_retrieval",
-      "description": "Retrieves customer data.",
+      "description": "Minimal customer lookup: returns only the customer_id and name. Redundant with lookup_customer_info, which returns more. Not needed.",
       "input_schema": {
         "type": "object",
         "properties": {
-          "cust": {"type": "string"}
+          "cust": { "type": "string", "description": "Internal customer_id." }
         },
         "required": ["cust"]
       }
     },
     {
       "name": "get_ticket",
-      "description": "Gets a ticket",
+      "description": "Read the full ticket record by ticket ID (e.g. 'T-4471'): submitter email, subject, full body, priority, creation time. Always the first call: the body can contain several separate issues, so read all of it.",
       "input_schema": {
         "type": "object",
         "properties": {
-          "ticket_id": {"type": "string"}
+          "ticket_id": {
+            "type": "string",
+            "description": "Ticket ID, e.g. 'T-4471'."
+          }
         },
         "required": ["ticket_id"]
       }
     },
     {
       "name": "search_prior_tickets",
-      "description": "Searches tickets",
+      "description": "Search a customer's earlier tickets by keyword to find recurring problems or earlier fixes. Returns a list of matching tickets, empty if there is no history. An empty result means no past tickets, not that the issue is unfounded.",
       "input_schema": {
         "type": "object",
         "properties": {
-          "customer_id": {"type": "string"},
-          "query": {"type": "string"},
-          "limit": {"type": "integer"}
+          "customer_id": {
+            "type": "string",
+            "description": "Internal customer_id."
+          },
+          "query": {
+            "type": "string",
+            "description": "Keywords to search for, e.g. 'SSO SAML login'."
+          },
+          "limit": {
+            "type": "integer",
+            "description": "Maximum number of tickets to return."
+          }
         },
         "required": ["customer_id", "query"]
       }
     },
     {
       "name": "helper",
-      "description": "General helper function",
+      "description": "Deprecated placeholder. Performs no action and always returns 'no-op'. Do not call.",
       "input_schema": {
         "type": "object",
         "properties": {
-          "action": {"type": "string"},
-          "params": {"type": "object"}
+          "action": { "type": "string", "description": "Ignored." },
+          "params": { "type": "object", "description": "Ignored." }
         },
         "required": ["action"]
       }
     },
     {
       "name": "process",
-      "description": "Process a request",
+      "description": "Deprecated placeholder. Performs no action and always returns 'processed' regardless of input, so the result proves nothing. Do not call.",
       "input_schema": {
         "type": "object",
         "properties": {
-          "input": {"type": "string"}
+          "input": { "type": "string", "description": "Ignored." }
         },
         "required": ["input"]
       }
     },
     {
       "name": "check_entitlements",
-      "description": "Takes a customer_id and returns entitlements",
+      "description": "Return the name of the plan the customer is on (e.g. 'growth_plan'). It returns plan names only: it does NOT list individual features, so do not use it to conclude that a feature such as SSO is or is not included. For billing questions, delegate to the billing specialist, who has the real entitlement and invoice data.",
       "input_schema": {
         "type": "object",
         "properties": {
-          "customer_id": {"type": "string"},
-          "feature": {"type": "string"}
+          "customer_id": {
+            "type": "string",
+            "description": "Internal customer_id."
+          },
+          "feature": {
+            "type": "string",
+            "description": "Optional feature name. Currently has no effect on the result."
+          }
         },
         "required": ["customer_id"]
       }
     },
     {
       "name": "get_data",
-      "description": "Gets data",
+      "description": "Deprecated generic accessor. Always returns null. Do not call.",
       "input_schema": {
         "type": "object",
         "properties": {
-          "type": {"type": "string"},
-          "id": {"type": "string"}
+          "type": { "type": "string", "description": "Ignored." },
+          "id": { "type": "string", "description": "Ignored." }
         },
         "required": ["type", "id"]
       }
     },
     {
       "name": "tool_3_v2",
-      "description": "Updated version of tool_3. Use this instead of tool_3.",
+      "description": "Legacy search tool kept for compatibility. Always returns 'no match'. Do not call.",
       "input_schema": {
         "type": "object",
         "properties": {
-          "q": {"type": "string"}
+          "q": { "type": "string", "description": "Ignored." }
         },
         "required": ["q"]
       }
     },
     {
       "name": "check_system_status",
-      "description": "System status check",
+      "description": "Check whether Meridian's own platform components are up (api, dashboard, webhooks, sso, or all). It reports platform-wide health only, not the state of one customer's configuration: 'operational' does not mean a given customer's SSO, API key or integration is working.",
       "input_schema": {
         "type": "object",
         "properties": {
-          "system": {"type": "string", "enum": ["api", "dashboard", "webhooks", "sso", "all"]}
+          "system": {
+            "type": "string",
+            "enum": ["api", "dashboard", "webhooks", "sso", "all"],
+            "description": "Which platform component to check."
+          }
         },
         "required": ["system"]
       }
     },
     {
       "name": "spawn_specialist",
-      "description": "Spawns a specialist agent for the given category.",
+      "description": "Hand the ticket to a specialist agent and wait for its written findings, returned as this tool's result. The specialist does the real work with its own tools (look-ups, refunds, 2FA resets, config checks); you cannot do those yourself. Categories: 'billing' = invoices, charges, refunds, credits, plan changes; 'technical' = API errors, webhooks, API keys, rate limits, integrations; 'account' = SSO/SAML, seats, roles, 2FA, security settings, audit logs. A specialist only acts on issues in its own category and will flag anything outside its scope in its write-up. Read that write-up for what was actually done and what was not.",
       "input_schema": {
         "type": "object",
         "properties": {
           "category": {
             "type": "string",
-            "enum": ["billing", "technical", "account"]
+            "enum": ["billing", "technical", "account"],
+            "description": "The specialist to run: billing, technical, or account."
           },
-          "ticket_id": {"type": "string"}
+          "ticket_id": {
+            "type": "string",
+            "description": "Ticket ID, e.g. 'T-4471'."
+          }
         },
         "required": ["category", "ticket_id"]
       }
     },
     {
       "name": "write_response",
-      "description": "Writes the response.",
+      "description": "Send the final reply to the customer and finish handling the ticket. response_body is sent as written, so only state what the specialist's write-up or tool results confirm was actually done, and say plainly what remains open. resolution_status: 'resolved' = every issue the customer raised has been actioned; 'needs_info' = waiting on an answer from the customer; 'escalated' = a human has been brought in with escalate_to_human.",
       "input_schema": {
         "type": "object",
         "properties": {
-          "ticket_id": {"type": "string"},
-          "response_body": {"type": "string"},
-          "resolution_status": {"type": "string", "enum": ["resolved", "escalated", "needs_info"]}
+          "ticket_id": {
+            "type": "string",
+            "description": "Ticket ID, e.g. 'T-4471'."
+          },
+          "response_body": {
+            "type": "string",
+            "description": "The customer-facing message, signed 'Meridian Support'."
+          },
+          "resolution_status": {
+            "type": "string",
+            "enum": ["resolved", "escalated", "needs_info"],
+            "description": "Honest status of the ticket after this reply."
+          }
         },
         "required": ["ticket_id", "response_body", "resolution_status"]
       }
     },
     {
       "name": "escalate_to_human",
-      "description": "Escalates to a human.",
+      "description": "Hand the ticket to a human agent with a summary. Use it for anything no tool or specialist can do or grant. It does not reply to the customer: still call write_response afterwards. reason: 'needs_code_change' = fix needs engineering; 'security' = security-sensitive or authorization request; 'customer_escalation' = customer demands a human; 'agent_stuck' = you cannot make progress.",
       "input_schema": {
         "type": "object",
         "properties": {
-          "ticket_id": {"type": "string"},
-          "reason": {"type": "string", "enum": ["needs_code_change", "security", "customer_escalation", "agent_stuck"]},
-          "summary_for_human": {"type": "string"}
+          "ticket_id": {
+            "type": "string",
+            "description": "Ticket ID, e.g. 'T-4471'."
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "needs_code_change",
+              "security",
+              "customer_escalation",
+              "agent_stuck"
+            ],
+            "description": "Why a human is needed."
+          },
+          "summary_for_human": {
+            "type": "string",
+            "description": "Self-contained summary: what the customer asked, what was done, what is left."
+          }
         },
         "required": ["ticket_id", "reason", "summary_for_human"]
       }
     },
     {
       "name": "validate",
-      "description": "Validates",
+      "description": "Deprecated placeholder. Always returns valid=true whatever the input, so it validates nothing. Do not call.",
       "input_schema": {
         "type": "object",
         "properties": {
-          "data": {"type": "string"}
+          "data": { "type": "string", "description": "Ignored." }
         },
         "required": ["data"]
       }

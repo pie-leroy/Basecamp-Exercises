@@ -2,95 +2,142 @@
   "tools": [
     {
       "name": "get_ticket",
-      "description": "Gets a ticket",
+      "description": "Read the full ticket record by ticket ID: submitter email, subject, full body, priority. Start here and read every issue the customer raised.",
       "input_schema": {
         "type": "object",
         "properties": {
-          "ticket_id": {"type": "string"}
+          "ticket_id": {
+            "type": "string",
+            "description": "Ticket ID, e.g. 'T-4471'."
+          }
         },
         "required": ["ticket_id"]
       }
     },
     {
       "name": "lookup_customer_by_email",
-      "description": "Customer lookup",
+      "description": "Find the customer account from an email address (the ticket's submitted_by). Returns customer_id and name. The customer_id is required by every other tool here.",
       "input_schema": {
         "type": "object",
         "properties": {
-          "email": {"type": "string"}
+          "email": {
+            "type": "string",
+            "description": "Submitter email address."
+          }
         },
         "required": ["email"]
       }
     },
     {
       "name": "check_sso_config",
-      "description": "SSO config",
+      "description": "Read a customer's SSO configuration: provider, status, error state (e.g. 'certificate_expired'), IdP certificate upload and expiry dates, last successful authentication. Use it for any SSO/SAML login failure to find the exact cause.",
       "input_schema": {
         "type": "object",
         "properties": {
-          "customer_id": {"type": "string"}
+          "customer_id": {
+            "type": "string",
+            "description": "Internal customer_id from lookup_customer_by_email."
+          }
         },
         "required": ["customer_id"]
       }
     },
     {
       "name": "check_audit_log",
-      "description": "Audit log query",
+      "description": "Query a workspace's audit log: plan changes, security events, 2FA challenge failures, with timestamps and actors. Use it to confirm when something changed and who did it.",
       "input_schema": {
         "type": "object",
         "properties": {
-          "customer_id": {"type": "string"},
-          "event_type": {"type": "string"},
-          "after": {"type": "string"},
-          "limit": {"type": "integer"}
+          "customer_id": {
+            "type": "string",
+            "description": "Internal customer_id."
+          },
+          "event_type": {
+            "type": "string",
+            "description": "Optional filter on event type, e.g. 'plan_change'."
+          },
+          "after": {
+            "type": "string",
+            "description": "Optional ISO 8601 timestamp: only events after it."
+          },
+          "limit": {
+            "type": "integer",
+            "description": "Maximum number of events to return."
+          }
         },
         "required": ["customer_id"]
       }
     },
     {
       "name": "get_workspace_account_summary",
-      "description": "Workspace summary. TODO: merge with get_customer_details?",
+      "description": "Get a workspace overview: seats used and limit, number of admins, SSO status, creation date. Use it to check seat capacity or the overall SSO state.",
       "input_schema": {
         "type": "object",
         "properties": {
-          "customer_id": {"type": "string"}
+          "customer_id": {
+            "type": "string",
+            "description": "Internal customer_id."
+          }
         },
         "required": ["customer_id"]
       }
     },
     {
       "name": "list_workspace_users",
-      "description": "Lists users",
+      "description": "List the workspace's users with their email, role and last login. Use it to find an admin, confirm a user exists, or check who is affected.",
       "input_schema": {
         "type": "object",
         "properties": {
-          "customer_id": {"type": "string"},
-          "role": {"type": "string", "enum": ["admin", "member", "viewer"]}
+          "customer_id": {
+            "type": "string",
+            "description": "Internal customer_id."
+          },
+          "role": {
+            "type": "string",
+            "enum": ["admin", "member", "viewer"],
+            "description": "Optional filter on role."
+          }
         },
         "required": ["customer_id"]
       }
     },
     {
       "name": "modify_permissions",
-      "description": "Changes a user's role.",
+      "description": "Change one user's role in a workspace. This is a real change: use it only when the ticket asks for it and the requester is authorized, and report exactly who was changed and to which role.",
       "input_schema": {
         "type": "object",
         "properties": {
-          "customer_id": {"type": "string"},
-          "user_email": {"type": "string"},
-          "new_role": {"type": "string", "enum": ["admin", "member", "viewer"]}
+          "customer_id": {
+            "type": "string",
+            "description": "Internal customer_id."
+          },
+          "user_email": {
+            "type": "string",
+            "description": "Email of the user whose role changes."
+          },
+          "new_role": {
+            "type": "string",
+            "enum": ["admin", "member", "viewer"],
+            "description": "The role to assign."
+          }
         },
         "required": ["customer_id", "user_email", "new_role"]
       }
     },
     {
       "name": "reset_2fa",
-      "description": "2FA reset",
+      "description": "Clear one user's 2FA enrollment so they can enroll a new device. This is a real security action: use it only for the user named in the ticket, and report which account was reset.",
       "input_schema": {
         "type": "object",
         "properties": {
-          "customer_id": {"type": "string"},
-          "user_email": {"type": "string"}
+          "customer_id": {
+            "type": "string",
+            "description": "Internal customer_id."
+          },
+          "user_email": {
+            "type": "string",
+            "description": "Email of the user whose 2FA is cleared."
+          }
         },
         "required": ["customer_id", "user_email"]
       }
